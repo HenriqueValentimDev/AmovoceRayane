@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Jogo da Memória</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      max-width: 500px;
+      width: 95%;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+      color: #e91e63;
+      margin-bottom: 5px;
+    }
+
+    .memory-game {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    @media (min-width: 600px) {
+      .memory-game {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      cursor: pointer;
+      perspective: 1000px;
+    }
+
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+      border-radius: 10px;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-front,
+    .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-front {
+      background: #e91e63;
+      color: white;
+      font-size: 22px;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      overflow: hidden;
+    }
+
+    .card-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .message {
+      margin-top: 12px;
+      color: #e91e63;
+      font-weight: bold;
+      min-height: 24px;
+    }
+
+    .botao1 {
+  text-align: center;
+  margin-top: 20px;
+}
+
+button {
+  width: 110px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  font-size: 17px;
+  box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.5);
+  color: #e91e63;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  color: #0099ff;
+  background-color: white;
+  transition: 0.5s;
+  box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+button:active {
+  color: gray;
+  opacity: 0.7;
+}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Jogo da Memória</h1>
+  <p>💗Encontre todos os nossos momentos💗</p>
+
+  <div class="memory-game" id="game"></div>
+
+  <div class="message" id="message"></div>
+
+  <!-- BOTÃO COM LINK (ÚNICA ADIÇÃO) -->
+  <div class="botao1">
+  <button onclick="window.location.href='indextext2.html'">
+    Continuar
+  </button>
+</div>
+
+  </div>
+
+</div>
+
+<script>
+  const images = [
+    "img/foto1.png",
+    "img/foto2.png",
+    "img/foto3.png",
+    "img/foto4.png",
+    "img/foto5.png",
+    "img/foto6.png",
+    "img/foto7.png",
+    "img/foto8.png",
+    "img/foto9.png",
+    "img/foto10.png",
+    "img/foto11.png",
+    "img/foto12.jpeg",
+  ];
+
+  const messages = [
+    "Essa memória é nossa💕",
+    "Mais um momento inesquecível❤️",
+    "Sempre nós dois✨",
+    "Essa ficou marcada😍",
+    "Lembrança boa demais💖"
+  ];
+
+  let cards = [...images, ...images];
+  let firstCard = null;
+  let lockBoard = false;
+  let matchedPairs = 0;
+
+  cards.sort(() => Math.random() - 0.5);
+
+  const game = document.getElementById("game");
+  const messageEl = document.getElementById("message");
+
+  cards.forEach(img => {
+    const card = document.createElement("div");
+    card.classList.add("card");
+    card.dataset.image = img;
+
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-front">💖</div>
+        <div class="card-back">
+          <img src="${img}">
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", () => flipCard(card));
+    game.appendChild(card);
+  });
+
+  function flipCard(card) {
+    if (lockBoard || card === firstCard || card.classList.contains("flipped")) return;
+
+    card.classList.add("flipped");
+
+    if (!firstCard) {
+      firstCard = card;
+      return;
+    }
+
+    lockBoard = true;
+
+    if (firstCard.dataset.image === card.dataset.image) {
+      matchedPairs++;
+      messageEl.textContent = messages[Math.floor(Math.random() * messages.length)];
+      resetTurn();
+
+      if (matchedPairs === images.length) {
+        messageEl.textContent = "Você encontrou todas as nossas memórias 💕";
+      }
+    } else {
+      setTimeout(() => {
+        firstCard.classList.remove("flipped");
+        card.classList.remove("flipped");
+        resetTurn();
+      }, 900);
+    }
+  }
+
+  function resetTurn() {
+    firstCard = null;
+    lockBoard = false;
+  }
+</script>
+
+</body>
+</html>
+
+

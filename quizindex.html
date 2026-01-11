@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quiz do Casal 💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .quiz-container {
+      background: white;
+      width: 90%;
+      max-width: 420px;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    h1 {
+      color: #e91e63;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: 18px;
+      margin: 20px 0;
+    }
+
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #f5f5f5;
+      transition: 0.2s;
+    }
+
+    .answers button:hover {
+      background: #ffe4ec;
+    }
+
+    .correct { background: #c8e6c9 !important; }
+    .wrong { background: #ffcdd2 !important; }
+
+    .score {
+      margin-top: 15px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    .final {
+      font-size: 18px;
+      color: #e91e63;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .botao1 {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    button {
+      width: 110px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      font-size: 17px;
+      box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.5);
+      color: #e91e63;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      color: #0099ff;
+      background-color: white;
+      transition: 0.5s;
+      box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    button:active {
+      color: gray;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="quiz-container">
+    <h1>💗Quiz do Rick e Ray💗</h1>
+
+    <div id="quiz">
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+      <div class="score" id="score"></div>
+    </div>
+
+    <div id="final" class="final hidden"></div>
+
+    <!-- BOTÃO QUE SÓ APARECE NO FINAL -->
+    <div id="final-btn" class="hidden botao1">
+      <button onclick="window.location.href='gameindex.html'">Continuar</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { question: "Qual o perfume que Henrique usava no inicio do namoro?", answers: ["Egeo - boticario", "kaiak - natura", "essencial - natura", "Musk - avon"], correct: 2 },
+      { question: "Qual o tenis que Henrique usou quando foi em sua casa pela primeira vez?", answers: ["fila azul escuro", "nike branco", "olympikus cinza", "adidas preto"], correct: 3 },
+      { question: "quantas tatuagens Henrique tinha quando se conheceram?", answers: ["Duas", "uma no braço", "Uma no pulso", "nenhuma"], correct: 3 },
+      { question: "Onde aconteceu nosso primeiro encontro?", answers: ["Praça", "shopping", "escola", "praia"], correct: 1 },
+      { question: "Qual foi a primeira coisa que a gente fez juntos?", answers: ["Sair para comer", "cinema", "tomar açai", "casa da sua vó"], correct: 0 },
+      { question: "Qual momento marcou o início do nosso relacionamento?", answers: ["Nossa primeira conversa", "Nosso primeiro encontro", "Nosso primeiro beijo", "Quando percebemos que era diferente"], correct: 3 },
+      { question: "qual o primeiro presente que o henrique te deu?", answers: ["Tenis", "fone de ouvido", "ovo de pascoa", "cesta de doces"], correct: 2 },
+      { question: "O que Henrique sonha em possuir?", answers: ["Casa", "moto", "carro", "loja"], correct: 3 },
+      { question: "Qual a musica que marcou nosso relacionamento?", answers: ["Acústico Altamira 11", "Vem Cá - Pelé MilFlows", "Matheus & Kauan - Que Sorte A Nossa", "Ali Gatie - It's You"], correct: 0 },
+      { question: "Qual o carro que Henrique sonha?", answers: ["Audi RS6", "Mits. Lancer", "Ferrari", "porsche"], correct: 1 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const scoreEl = document.getElementById("score");
+    const finalEl = document.getElementById("final");
+    const finalBtn = document.getElementById("final-btn");
+
+    function loadQuestion() {
+      answersEl.innerHTML = "";
+      const q = questions[currentQuestion];
+      questionEl.textContent = q.question;
+
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = answer;
+        btn.onclick = () => selectAnswer(btn, index);
+        answersEl.appendChild(btn);
+      });
+
+      scoreEl.textContent = `❤️ Pontos: ${score}`;
+    }
+
+    function selectAnswer(button, index) {
+      const correctIndex = questions[currentQuestion].correct;
+      const buttons = answersEl.querySelectorAll("button");
+
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (index === correctIndex) {
+        button.classList.add("correct");
+        score++;
+      } else {
+        button.classList.add("wrong");
+        buttons[correctIndex].classList.add("correct");
+      }
+
+      setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          showFinal();
+        }
+      }, 900);
+    }
+
+    function showFinal() {
+      document.getElementById("quiz").classList.add("hidden");
+      finalEl.classList.remove("hidden");
+
+      finalEl.innerHTML = `
+        Você fez <strong>${score}</strong> de <strong>${questions.length}</strong>!<br><br>
+        Independente da pontuação,<br>
+        você sempre ganha meu coração🥰💘
+      `;
+
+      // mostra o botão só agora
+      finalBtn.classList.remove("hidden");
+    }
+
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
